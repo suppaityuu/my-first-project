@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>English Learning App</h1>
+            <nav>
+                <button class="nav-btn active" data-mode="flashcard">単語カード</button>
+                <button class="nav-btn" data-mode="quiz">クイズ</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- フラッシュカードモード -->
+            <section id="flashcard-mode" class="mode-section active">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="flashcard-progress"></div>
+                </div>
+                <p class="progress-text" id="flashcard-progress-text">0 / 0</p>
+
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <p id="word-english">apple</p>
+                        </div>
+                        <div class="flashcard-back">
+                            <p id="word-japanese">りんご</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="hint-text">カードをクリックして意味を確認</p>
+
+                <div class="flashcard-controls">
+                    <button class="control-btn" id="prev-btn">← 前へ</button>
+                    <button class="control-btn know-btn" id="know-btn">覚えた!</button>
+                    <button class="control-btn" id="next-btn">次へ →</button>
+                </div>
+            </section>
+
+            <!-- クイズモード -->
+            <section id="quiz-mode" class="mode-section">
+                <div class="quiz-header">
+                    <p class="quiz-score">スコア: <span id="score">0</span> / <span id="total-questions">0</span></p>
+                </div>
+
+                <div class="quiz-card">
+                    <p class="quiz-question">「<span id="quiz-word">apple</span>」の意味は?</p>
+                    <div class="quiz-options" id="quiz-options">
+                        <!-- オプションはJSで生成 -->
+                    </div>
+                </div>
+
+                <div class="quiz-result" id="quiz-result" style="display: none;">
+                    <h2 id="result-title">結果</h2>
+                    <p id="result-message"></p>
+                    <button class="control-btn" id="restart-quiz">もう一度</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>学習済み: <span id="learned-count">0</span> 単語</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
