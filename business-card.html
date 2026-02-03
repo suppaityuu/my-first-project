@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名刺管理アプリ</title>
+    <link rel="stylesheet" href="business-card.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📇 名刺管理アプリ</h1>
+            <p class="subtitle">Business Card Manager</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="名前、会社名、メモで検索...">
+                <button id="clearSearchBtn" class="btn-icon" title="検索をクリア">×</button>
+            </div>
+            <button id="addCardBtn" class="btn-primary">+ 新規名刺を追加</button>
+        </div>
+
+        <div class="stats">
+            <span id="cardCount">0</span> 件の名刺を管理中
+        </div>
+
+        <div id="cardList" class="card-list">
+            <!-- 名刺カードがここに表示されます -->
+        </div>
+
+        <div id="emptyState" class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>名刺がまだ登録されていません</p>
+            <p class="empty-hint">「新規名刺を追加」ボタンから最初の名刺を登録しましょう</p>
+        </div>
+    </div>
+
+    <!-- 名刺追加/編集モーダル -->
+    <div id="cardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">名刺を追加</h2>
+                <button id="closeModalBtn" class="btn-icon">&times;</button>
+            </div>
+            <form id="cardForm">
+                <input type="hidden" id="cardId">
+
+                <div class="form-group">
+                    <label for="name">氏名 <span class="required">*</span></label>
+                    <input type="text" id="name" required placeholder="例: 山田 太郎">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company">会社名</label>
+                        <input type="text" id="company" placeholder="例: 株式会社サンプル">
+                    </div>
+                    <div class="form-group">
+                        <label for="department">部署</label>
+                        <input type="text" id="department" placeholder="例: 営業部">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="position">役職</label>
+                    <input type="text" id="position" placeholder="例: 部長">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">電話番号</label>
+                        <input type="tel" id="phone" placeholder="例: 03-1234-5678">
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">携帯電話</label>
+                        <input type="tel" id="mobile" placeholder="例: 090-1234-5678">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">メールアドレス</label>
+                    <input type="email" id="email" placeholder="例: yamada@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">住所</label>
+                    <input type="text" id="address" placeholder="例: 東京都渋谷区...">
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">メモ</label>
+                    <textarea id="notes" rows="3" placeholder="この方についてのメモ..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="cancelBtn" class="btn-secondary">キャンセル</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 削除確認モーダル -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>削除の確認</h2>
+                <button id="closeDeleteModalBtn" class="btn-icon">&times;</button>
+            </div>
+            <p class="delete-message">この名刺を削除してもよろしいですか？</p>
+            <p id="deleteTargetName" class="delete-target"></p>
+            <div class="form-actions">
+                <button id="cancelDeleteBtn" class="btn-secondary">キャンセル</button>
+                <button id="confirmDeleteBtn" class="btn-danger">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="business-card.js"></script>
+</body>
+</html>
