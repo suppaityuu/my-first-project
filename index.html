@@ -13,6 +13,7 @@
             <nav>
                 <button class="nav-btn active" data-mode="flashcard">単語カード</button>
                 <button class="nav-btn" data-mode="quiz">クイズ</button>
+                <button class="nav-btn" data-mode="instant">瞬間英作文</button>
             </nav>
         </header>
 
@@ -60,6 +61,33 @@
                     <h2 id="result-title">結果</h2>
                     <p id="result-message"></p>
                     <button class="control-btn" id="restart-quiz">もう一度</button>
+                </div>
+            </section>
+
+            <!-- 瞬間英作文モード -->
+            <section id="instant-mode" class="mode-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="instant-progress"></div>
+                </div>
+                <p class="progress-text" id="instant-progress-text">0 / 0</p>
+
+                <div class="instant-card">
+                    <div class="instant-question">
+                        <p class="instant-label">日本語</p>
+                        <p class="instant-japanese" id="instant-japanese">私は学生です。</p>
+                    </div>
+                    <div class="instant-answer" id="instant-answer">
+                        <p class="instant-label">英語</p>
+                        <p class="instant-english" id="instant-english">I am a student.</p>
+                    </div>
+                </div>
+
+                <p class="hint-text">日本語を見て、英語で言ってみましょう</p>
+
+                <div class="instant-controls">
+                    <button class="control-btn" id="instant-prev-btn">← 前へ</button>
+                    <button class="control-btn show-btn" id="show-answer-btn">答えを見る</button>
+                    <button class="control-btn" id="instant-next-btn">次へ →</button>
                 </div>
             </section>
         </main>

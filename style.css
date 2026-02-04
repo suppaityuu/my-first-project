@@ -288,6 +288,73 @@ footer span {
     color: white;
 }
 
+/* 瞬間英作文モード */
+.instant-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    margin-bottom: 15px;
+}
+
+.instant-question {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 2px dashed #e0e0e0;
+}
+
+.instant-label {
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.instant-japanese {
+    font-size: 1.8rem;
+    color: #333;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.instant-answer {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.instant-answer.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.instant-english {
+    font-size: 1.6rem;
+    color: #667eea;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.instant-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.control-btn.show-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.control-btn.show-btn:hover {
+    opacity: 0.9;
+}
+
 /* レスポンシブ対応 */
 @media (max-width: 480px) {
     header h1 {
@@ -313,5 +380,21 @@ footer span {
     .control-btn {
         padding: 10px 15px;
         font-size: 0.9rem;
+    }
+
+    .instant-japanese {
+        font-size: 1.4rem;
+    }
+
+    .instant-english {
+        font-size: 1.2rem;
+    }
+
+    .instant-controls {
+        flex-wrap: wrap;
+    }
+
+    nav {
+        flex-wrap: wrap;
     }
 }
