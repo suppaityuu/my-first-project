@@ -3,72 +3,524 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Learning App</title>
+    <title>名刺組織図アプリ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>English Learning App</h1>
-            <nav>
-                <button class="nav-btn active" data-mode="flashcard">単語カード</button>
-                <button class="nav-btn" data-mode="quiz">クイズ</button>
+    <div class="app-container">
+        <!-- サイドバー -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="app-title">名刺組織図</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-screen="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">ホーム</span>
+                </button>
+                <button class="nav-item" data-screen="capture">
+                    <span class="nav-icon">📷</span>
+                    <span class="nav-text">名刺取り込み</span>
+                </button>
+                <button class="nav-item" data-screen="companies">
+                    <span class="nav-icon">🏢</span>
+                    <span class="nav-text">会社一覧</span>
+                </button>
+                <button class="nav-item" data-screen="persons">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">人物一覧</span>
+                </button>
+                <button class="nav-item" data-screen="search">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-text">検索</span>
+                </button>
             </nav>
-        </header>
-
-        <main>
-            <!-- フラッシュカードモード -->
-            <section id="flashcard-mode" class="mode-section active">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="flashcard-progress"></div>
+            <div class="sidebar-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="total-cards">0</span>
+                    <span class="stat-label">名刺</span>
                 </div>
-                <p class="progress-text" id="flashcard-progress-text">0 / 0</p>
+                <div class="stat-item">
+                    <span class="stat-value" id="total-companies">0</span>
+                    <span class="stat-label">会社</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="total-persons">0</span>
+                    <span class="stat-label">人物</span>
+                </div>
+            </div>
+        </aside>
 
-                <div class="flashcard" id="flashcard">
-                    <div class="flashcard-inner">
-                        <div class="flashcard-front">
-                            <p id="word-english">apple</p>
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- ホーム画面 -->
+            <section class="screen active" id="home-screen">
+                <header class="screen-header">
+                    <h2>ホーム</h2>
+                </header>
+                <div class="screen-body">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>最近追加した名刺</h3>
+                            <div class="recent-cards-list" id="recent-cards"></div>
                         </div>
-                        <div class="flashcard-back">
-                            <p id="word-japanese">りんご</p>
+                        <div class="dashboard-card">
+                            <h3>よく見る会社</h3>
+                            <div class="frequent-companies-list" id="frequent-companies"></div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>要確認タスク</h3>
+                            <div class="pending-tasks" id="pending-tasks"></div>
+                        </div>
+                        <div class="dashboard-card quick-actions">
+                            <h3>クイックアクション</h3>
+                            <button class="action-btn primary" id="quick-capture">
+                                <span>📷</span> 名刺を取り込む
+                            </button>
+                            <button class="action-btn" id="quick-search">
+                                <span>🔍</span> 検索する
+                            </button>
                         </div>
                     </div>
                 </div>
-                <p class="hint-text">カードをクリックして意味を確認</p>
-
-                <div class="flashcard-controls">
-                    <button class="control-btn" id="prev-btn">← 前へ</button>
-                    <button class="control-btn know-btn" id="know-btn">覚えた!</button>
-                    <button class="control-btn" id="next-btn">次へ →</button>
-                </div>
             </section>
 
-            <!-- クイズモード -->
-            <section id="quiz-mode" class="mode-section">
-                <div class="quiz-header">
-                    <p class="quiz-score">スコア: <span id="score">0</span> / <span id="total-questions">0</span></p>
-                </div>
-
-                <div class="quiz-card">
-                    <p class="quiz-question">「<span id="quiz-word">apple</span>」の意味は?</p>
-                    <div class="quiz-options" id="quiz-options">
-                        <!-- オプションはJSで生成 -->
+            <!-- 名刺取り込み画面 -->
+            <section class="screen" id="capture-screen">
+                <header class="screen-header">
+                    <h2>名刺取り込み</h2>
+                </header>
+                <div class="screen-body">
+                    <div class="capture-area">
+                        <div class="upload-zone" id="upload-zone">
+                            <div class="upload-icon">📷</div>
+                            <p>名刺の画像をドラッグ＆ドロップ</p>
+                            <p>または</p>
+                            <label class="upload-btn">
+                                ファイルを選択
+                                <input type="file" id="file-input" accept="image/*" multiple hidden>
+                            </label>
+                        </div>
+                        <div class="capture-preview" id="capture-preview" style="display: none;">
+                            <img id="preview-image" src="" alt="プレビュー">
+                            <div class="preview-actions">
+                                <button class="btn secondary" id="cancel-capture">キャンセル</button>
+                                <button class="btn primary" id="process-capture">OCR処理を開始</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="capture-queue" id="capture-queue">
+                        <h3>処理キュー</h3>
+                        <div class="queue-list" id="queue-list"></div>
                     </div>
                 </div>
+            </section>
 
-                <div class="quiz-result" id="quiz-result" style="display: none;">
-                    <h2 id="result-title">結果</h2>
-                    <p id="result-message"></p>
-                    <button class="control-btn" id="restart-quiz">もう一度</button>
+            <!-- 抽出確認・編集画面 -->
+            <section class="screen" id="edit-screen">
+                <header class="screen-header">
+                    <h2>名刺情報の確認・編集</h2>
+                    <div class="header-actions">
+                        <button class="btn secondary" id="cancel-edit">キャンセル</button>
+                        <button class="btn primary" id="save-card">保存</button>
+                    </div>
+                </header>
+                <div class="screen-body">
+                    <div class="edit-container">
+                        <div class="card-image-panel">
+                            <h3>原本画像</h3>
+                            <div class="original-image">
+                                <img id="edit-original-image" src="" alt="名刺原本">
+                            </div>
+                        </div>
+                        <div class="card-form-panel">
+                            <h3>抽出情報</h3>
+                            <form id="card-form">
+                                <div class="form-section">
+                                    <h4>基本情報</h4>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>氏名（漢字）</label>
+                                            <input type="text" id="name-kanji" class="form-input">
+                                            <span class="confidence-badge" id="conf-name"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>氏名（かな）</label>
+                                            <input type="text" id="name-kana" class="form-input">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>氏名（英語）</label>
+                                            <input type="text" id="name-en" class="form-input">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <h4>所属</h4>
+                                    <div class="form-group">
+                                        <label>会社名</label>
+                                        <input type="text" id="company-name" class="form-input">
+                                        <span class="confidence-badge" id="conf-company"></span>
+                                        <div class="company-suggestion" id="company-suggestion" style="display: none;">
+                                            <p>類似会社が見つかりました:</p>
+                                            <div class="suggestion-list" id="company-suggestion-list"></div>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>部署</label>
+                                            <input type="text" id="department" class="form-input">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>役職</label>
+                                            <input type="text" id="title" class="form-input">
+                                            <span class="confidence-badge" id="conf-title"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <h4>連絡先</h4>
+                                    <div class="form-group">
+                                        <label>メールアドレス</label>
+                                        <input type="email" id="email" class="form-input">
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>電話番号（代表）</label>
+                                            <input type="tel" id="phone-main" class="form-input">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>電話番号（直通）</label>
+                                            <input type="tel" id="phone-direct" class="form-input">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>携帯電話</label>
+                                            <input type="tel" id="phone-mobile" class="form-input">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>FAX</label>
+                                            <input type="tel" id="fax" class="form-input">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>住所</label>
+                                        <textarea id="address" class="form-input" rows="2"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Webサイト</label>
+                                        <input type="url" id="website" class="form-input">
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <h4>メモ・タグ</h4>
+                                    <div class="form-group">
+                                        <label>タグ</label>
+                                        <div class="tag-input-container">
+                                            <input type="text" id="tag-input" class="form-input" placeholder="タグを入力してEnter">
+                                            <div class="tags-list" id="tags-list"></div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>メモ</label>
+                                        <textarea id="memo" class="form-input" rows="3" placeholder="関心領域、温度感、次アクションなど"></textarea>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="duplicate-warning" id="duplicate-warning" style="display: none;">
+                                <h4>重複の可能性があります</h4>
+                                <div class="duplicate-list" id="duplicate-list"></div>
+                                <div class="duplicate-actions">
+                                    <button class="btn" id="merge-existing">既存に統合</button>
+                                    <button class="btn" id="save-as-new">別人物として登録</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
+
+            <!-- 会社一覧画面 -->
+            <section class="screen" id="companies-screen">
+                <header class="screen-header">
+                    <h2>会社一覧</h2>
+                    <div class="header-actions">
+                        <input type="text" class="search-input" id="company-search" placeholder="会社名で検索...">
+                    </div>
+                </header>
+                <div class="screen-body">
+                    <div class="companies-grid" id="companies-grid"></div>
+                </div>
+            </section>
+
+            <!-- 会社詳細画面 -->
+            <section class="screen" id="company-detail-screen">
+                <header class="screen-header">
+                    <button class="back-btn" id="back-from-company">← 戻る</button>
+                    <h2 id="company-detail-name">会社名</h2>
+                    <div class="header-actions">
+                        <button class="btn" id="export-company-pdf">PDF出力</button>
+                        <button class="btn" id="edit-company">編集</button>
+                    </div>
+                </header>
+                <div class="screen-body">
+                    <div class="company-detail-container">
+                        <div class="company-info-panel">
+                            <div class="company-overview">
+                                <h3>会社概要</h3>
+                                <div class="info-grid" id="company-info-grid"></div>
+                            </div>
+                            <div class="company-memo">
+                                <h3>会社メモ</h3>
+                                <textarea id="company-memo-input" class="form-input" rows="4"></textarea>
+                                <button class="btn save-memo-btn" id="save-company-memo">保存</button>
+                            </div>
+                            <div class="company-tags">
+                                <h3>タグ</h3>
+                                <div class="tags-list" id="company-tags-list"></div>
+                            </div>
+                        </div>
+                        <div class="company-main-panel">
+                            <div class="view-toggle">
+                                <button class="toggle-btn active" data-view="orgchart">組織図</button>
+                                <button class="toggle-btn" data-view="list">人物一覧</button>
+                            </div>
+                            <!-- 組織図ビュー -->
+                            <div class="orgchart-view" id="orgchart-view">
+                                <div class="orgchart-toolbar">
+                                    <button class="toolbar-btn" id="zoom-in">+</button>
+                                    <button class="toolbar-btn" id="zoom-out">-</button>
+                                    <button class="toolbar-btn" id="zoom-reset">リセット</button>
+                                    <span class="toolbar-separator"></span>
+                                    <button class="toolbar-btn" id="add-department">部署追加</button>
+                                    <button class="toolbar-btn" id="edit-relations">関係編集</button>
+                                </div>
+                                <div class="orgchart-canvas" id="orgchart-canvas">
+                                    <div class="orgchart-container" id="orgchart-container"></div>
+                                </div>
+                                <div class="orgchart-legend">
+                                    <span class="legend-item"><span class="legend-solid"></span> 確定関係</span>
+                                    <span class="legend-item"><span class="legend-dashed"></span> 推定関係</span>
+                                </div>
+                            </div>
+                            <!-- 人物一覧ビュー -->
+                            <div class="persons-list-view" id="persons-list-view" style="display: none;">
+                                <div class="persons-by-dept" id="persons-by-dept"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 人物一覧画面 -->
+            <section class="screen" id="persons-screen">
+                <header class="screen-header">
+                    <h2>人物一覧</h2>
+                    <div class="header-actions">
+                        <input type="text" class="search-input" id="person-search" placeholder="名前、会社名で検索...">
+                        <select class="filter-select" id="person-filter">
+                            <option value="all">すべて</option>
+                            <option value="recent">最近追加</option>
+                            <option value="important">重要</option>
+                        </select>
+                    </div>
+                </header>
+                <div class="screen-body">
+                    <div class="persons-grid" id="persons-grid"></div>
+                </div>
+            </section>
+
+            <!-- 人物詳細画面 -->
+            <section class="screen" id="person-detail-screen">
+                <header class="screen-header">
+                    <button class="back-btn" id="back-from-person">← 戻る</button>
+                    <h2 id="person-detail-name">人物名</h2>
+                    <div class="header-actions">
+                        <button class="btn" id="edit-person">編集</button>
+                        <button class="btn danger" id="delete-person">削除</button>
+                    </div>
+                </header>
+                <div class="screen-body">
+                    <div class="person-detail-container">
+                        <div class="person-card-panel">
+                            <div class="person-card-image">
+                                <img id="person-card-img" src="" alt="名刺画像">
+                            </div>
+                            <div class="person-basic-info" id="person-basic-info"></div>
+                        </div>
+                        <div class="person-info-panel">
+                            <div class="person-section">
+                                <h3>所属・役職履歴</h3>
+                                <div class="history-timeline" id="person-history"></div>
+                            </div>
+                            <div class="person-section">
+                                <h3>メモ</h3>
+                                <textarea id="person-memo-input" class="form-input" rows="4"></textarea>
+                                <button class="btn save-memo-btn" id="save-person-memo">保存</button>
+                            </div>
+                            <div class="person-section">
+                                <h3>タグ</h3>
+                                <div class="tag-input-container">
+                                    <input type="text" id="person-tag-input" class="form-input" placeholder="タグを追加">
+                                    <div class="tags-list" id="person-tags-list"></div>
+                                </div>
+                            </div>
+                            <div class="person-section">
+                                <h3>関係</h3>
+                                <div class="relations-list" id="person-relations"></div>
+                                <button class="btn" id="add-relation">関係を追加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 検索画面 -->
+            <section class="screen" id="search-screen">
+                <header class="screen-header">
+                    <h2>検索</h2>
+                </header>
+                <div class="screen-body">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" class="search-main-input" id="main-search" placeholder="氏名、会社、部署、役職、タグ、メモで検索...">
+                            <button class="search-btn" id="search-btn">検索</button>
+                        </div>
+                        <div class="search-filters">
+                            <div class="filter-group">
+                                <label>会社</label>
+                                <select id="filter-company" class="filter-select">
+                                    <option value="">すべて</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>タグ</label>
+                                <select id="filter-tag" class="filter-select">
+                                    <option value="">すべて</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>登録日</label>
+                                <input type="date" id="filter-date-from" class="filter-input">
+                                <span>〜</span>
+                                <input type="date" id="filter-date-to" class="filter-input">
+                            </div>
+                        </div>
+                        <div class="search-results" id="search-results">
+                            <p class="search-placeholder">検索条件を入力してください</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 会社編集モーダル -->
+            <div class="modal" id="company-edit-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>会社情報の編集</h3>
+                        <button class="modal-close" id="close-company-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="company-edit-form">
+                            <div class="form-group">
+                                <label>正式会社名</label>
+                                <input type="text" id="edit-company-name" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>別名（カンマ区切り）</label>
+                                <input type="text" id="edit-company-aliases" class="form-input" placeholder="株式会社〇〇, 〇〇(株)">
+                            </div>
+                            <div class="form-group">
+                                <label>ドメイン</label>
+                                <input type="text" id="edit-company-domain" class="form-input" placeholder="example.co.jp">
+                            </div>
+                            <div class="form-group">
+                                <label>業種</label>
+                                <input type="text" id="edit-company-industry" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>所在地</label>
+                                <textarea id="edit-company-address" class="form-input" rows="2"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn secondary" id="cancel-company-edit">キャンセル</button>
+                        <button class="btn primary" id="save-company-edit">保存</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 関係追加モーダル -->
+            <div class="modal" id="relation-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>関係の追加</h3>
+                        <button class="modal-close" id="close-relation-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="relation-form">
+                            <div class="form-group">
+                                <label>関係先</label>
+                                <select id="relation-target" class="form-input"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>関係タイプ</label>
+                                <select id="relation-type" class="form-input">
+                                    <option value="superior">上長</option>
+                                    <option value="subordinate">部下</option>
+                                    <option value="colleague">同僚</option>
+                                    <option value="project">プロジェクト関係</option>
+                                    <option value="introducer">紹介者</option>
+                                    <option value="contact">窓口</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>メモ</label>
+                                <input type="text" id="relation-memo" class="form-input">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn secondary" id="cancel-relation">キャンセル</button>
+                        <button class="btn primary" id="save-relation">追加</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 部署追加モーダル -->
+            <div class="modal" id="department-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>部署の追加</h3>
+                        <button class="modal-close" id="close-department-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="department-form">
+                            <div class="form-group">
+                                <label>部署名</label>
+                                <input type="text" id="new-department-name" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>親部署</label>
+                                <select id="parent-department" class="form-input">
+                                    <option value="">なし（トップレベル）</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn secondary" id="cancel-department">キャンセル</button>
+                        <button class="btn primary" id="save-department">追加</button>
+                    </div>
+                </div>
+            </div>
         </main>
-
-        <footer>
-            <p>学習済み: <span id="learned-count">0</span> 単語</p>
-        </footer>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
