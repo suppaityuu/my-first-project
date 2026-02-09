@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMB向けセキュリティパッケージ提案</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: #0d1b2a;
+            color: #e0e0e0;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background decorations */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -120px;
+            right: -120px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0,150,255,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0,200,150,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            padding: 32px 40px 24px;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* === Header === */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(0,150,255,0.3);
+            padding-bottom: 14px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #0096ff, #00c896);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .title span {
+            color: #00c896;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 1px;
+        }
+
+        /* === Main Content === */
+        .content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 28px;
+        }
+
+        /* --- Left Column --- */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #0096ff;
+            margin-bottom: 4px;
+        }
+
+        .background-section {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .background-section ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .background-section li {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.6;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .background-section li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff6b6b;
+        }
+
+        /* Value section */
+        .value-section {
+            background: rgba(0,200,150,0.06);
+            border: 1px solid rgba(0,200,150,0.15);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .value-section ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .value-section li {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.5;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .value-section li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #00c896;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* --- Right Column --- */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Concept section */
+        .concept-section {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(0,150,255,0.08), rgba(0,200,150,0.08));
+            border: 1px solid rgba(0,150,255,0.15);
+            border-radius: 12px;
+            padding: 14px 20px;
+        }
+
+        .concept-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+
+        .concept-text .highlight {
+            color: #0096ff;
+        }
+
+        .concept-text .multiply {
+            color: rgba(255,255,255,0.35);
+            margin: 0 4px;
+        }
+
+        .concept-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 6px;
+        }
+
+        .concept-sub em {
+            font-style: normal;
+            color: #00c896;
+            font-weight: 500;
+        }
+
+        /* Package diagram */
+        .diagram {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .package-label {
+            background: linear-gradient(135deg, #0096ff, #00c896);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 32px;
+            border-radius: 8px;
+            letter-spacing: 1px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,150,255,0.3);
+        }
+
+        .connector-down {
+            width: 2px;
+            height: 8px;
+            background: rgba(0,150,255,0.4);
+        }
+
+        .three-pillars {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .pillar {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .pillar.primary {
+            border-color: rgba(0,150,255,0.35);
+            background: rgba(0,150,255,0.06);
+        }
+
+        .pillar.primary::after {
+            content: 'Cisco Securityを中核にした差別化モデル';
+            position: absolute;
+            bottom: -18px;
+            font-size: 9px;
+            color: #0096ff;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+
+        .pillar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .pillar-icon.shield {
+            background: linear-gradient(135deg, #0066cc, #0096ff);
+        }
+
+        .pillar-icon.eye {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        }
+
+        .pillar-icon.umbrella {
+            background: linear-gradient(135deg, #00b894, #00c896);
+        }
+
+        .pillar-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .pillar-desc {
+            font-size: 10px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.4;
+        }
+
+        /* Connector area */
+        .connector-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .company-box {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .company-box.macnica {
+            border-color: rgba(0,150,255,0.25);
+        }
+
+        .company-box.mitsuiwa {
+            border-color: rgba(0,200,150,0.25);
+        }
+
+        .company-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .company-roles {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.5;
+        }
+
+        .arrow-between {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px;
+            color: rgba(255,255,255,0.3);
+            font-size: 10px;
+            gap: 2px;
+        }
+
+        .arrow-between .arrows {
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: rgba(0,150,255,0.5);
+        }
+
+        /* Footer line */
+        .footer {
+            position: absolute;
+            bottom: 12px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9px;
+            color: rgba(255,255,255,0.25);
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 8px;
+        }
+
+        /* SVG icons replacement with text-based icons */
+        .icon-shield::before { content: '\1F6E1'; }
+        .icon-eye::before { content: '\1F441'; }
+        .icon-umbrella::before { content: '\2602'; }
+    </style>
+</head>
+<body>
+    <div class="slide">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <span class="badge">SMB</span>
+                <div>
+                    <div class="title">SecureEndpoint + SOC + <span>サイバー保険</span></div>
+                    <div class="subtitle">共同提案パッケージ構想</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Left Column -->
+            <div class="left-col">
+                <div class="background-section">
+                    <div class="section-label">Background</div>
+                    <ul>
+                        <li>SMB市場でのランサムウェア被害が増加</li>
+                        <li>セキュリティ対策だけでは不十分</li>
+                        <li>「防御 + 監視 + 金銭的補償」を一体で提供するニーズ拡大</li>
+                    </ul>
+                </div>
+
+                <div class="value-section">
+                    <div class="section-label" style="color: #00c896;">Target Value</div>
+                    <ul>
+                        <li>シンプルな価格モデルで導入しやすい</li>
+                        <li>運用込みの安心設計</li>
+                        <li>万一の際の補償まで含めたトータルリスク対策</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-col">
+                <div class="concept-section">
+                    <div class="concept-text">
+                        <span class="highlight">防御</span>
+                        <span class="multiply">&times;</span>
+                        <span class="highlight">監視</span>
+                        <span class="multiply">&times;</span>
+                        <span class="highlight">補償</span>
+                        &nbsp;をワンパッケージ化
+                    </div>
+                    <div class="concept-sub">単体製品ではなく<em>「安心パッケージ」</em>として提供</div>
+                </div>
+
+                <div class="diagram">
+                    <div class="package-label">SMB向け安心パッケージ</div>
+                    <div class="connector-down"></div>
+
+                    <div class="three-pillars">
+                        <div class="pillar primary">
+                            <div class="pillar-icon shield">&#x1F6E1;</div>
+                            <div class="pillar-name">SecureEndpoint</div>
+                            <div class="pillar-desc">防御</div>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-icon eye">&#x1F441;</div>
+                            <div class="pillar-name">SOC</div>
+                            <div class="pillar-desc">監視</div>
+                        </div>
+                        <div class="pillar">
+                            <div class="pillar-icon umbrella">&#x2602;</div>
+                            <div class="pillar-name">サイバー保険</div>
+                            <div class="pillar-desc">補償</div>
+                        </div>
+                    </div>
+
+                    <div class="connector-area">
+                        <div class="company-box macnica">
+                            <div class="company-name" style="color: #0096ff;">マクニカ</div>
+                            <div class="company-roles">
+                                Cisco SecureEndpoint 提供<br>
+                                技術支援 / 設計支援<br>
+                                サイバー保険連携企画支援
+                            </div>
+                        </div>
+                        <div class="arrow-between">
+                            <span class="arrows">&larr;&rarr;</span>
+                            <span>協業</span>
+                        </div>
+                        <div class="company-box mitsuiwa">
+                            <div class="company-name" style="color: #00c896;">ミツイワ様</div>
+                            <div class="company-roles">
+                                SOC提供主体<br>
+                                エンドユーザーへの提案主体<br>
+                                パッケージ全体の窓口
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span>CONFIDENTIAL</span>
+            <span>SecureEndpoint + SOC + Cyber Insurance Package</span>
+        </div>
+    </div>
+</body>
+</html>
