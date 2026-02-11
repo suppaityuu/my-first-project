@@ -3,69 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Learning App</title>
+    <title>会議議事録コンバーター</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>English Learning App</h1>
-            <nav>
-                <button class="nav-btn active" data-mode="flashcard">単語カード</button>
-                <button class="nav-btn" data-mode="quiz">クイズ</button>
-            </nav>
+            <h1>会議議事録コンバーター</h1>
+            <p class="subtitle">動画をアップロードして、自動で議事録を作成します</p>
         </header>
 
-        <main>
-            <!-- フラッシュカードモード -->
-            <section id="flashcard-mode" class="mode-section active">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="flashcard-progress"></div>
-                </div>
-                <p class="progress-text" id="flashcard-progress-text">0 / 0</p>
+        <!-- APIキー設定 -->
+        <section class="section api-key-section">
+            <h2>OpenAI APIキー設定</h2>
+            <div class="api-key-input-group">
+                <input type="password" id="api-key-input" placeholder="sk-..." autocomplete="off">
+                <button id="toggle-key-visibility" class="icon-btn" title="表示/非表示">
+                    <span id="eye-icon">&#128065;</span>
+                </button>
+            </div>
+            <label class="save-key-label">
+                <input type="checkbox" id="save-key-checkbox">
+                ブラウザに保存する（LocalStorage）
+            </label>
+        </section>
 
-                <div class="flashcard" id="flashcard">
-                    <div class="flashcard-inner">
-                        <div class="flashcard-front">
-                            <p id="word-english">apple</p>
-                        </div>
-                        <div class="flashcard-back">
-                            <p id="word-japanese">りんご</p>
-                        </div>
-                    </div>
+        <!-- 動画アップロード -->
+        <section class="section upload-section">
+            <h2>動画ファイルをアップロード</h2>
+            <div class="drop-zone" id="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="upload-icon">&#128249;</div>
+                    <p>ここにファイルをドラッグ&ドロップ</p>
+                    <p class="drop-zone-sub">または</p>
+                    <button class="upload-btn" id="upload-btn">ファイルを選択</button>
+                    <input type="file" id="file-input" accept="video/*,audio/*" hidden>
                 </div>
-                <p class="hint-text">カードをクリックして意味を確認</p>
+            </div>
+            <p class="file-info" id="file-info"></p>
+        </section>
 
-                <div class="flashcard-controls">
-                    <button class="control-btn" id="prev-btn">← 前へ</button>
-                    <button class="control-btn know-btn" id="know-btn">覚えた!</button>
-                    <button class="control-btn" id="next-btn">次へ →</button>
-                </div>
-            </section>
+        <!-- 動画プレビュー -->
+        <section class="section preview-section" id="preview-section" style="display: none;">
+            <h2>プレビュー</h2>
+            <video id="video-preview" controls></video>
+        </section>
 
-            <!-- クイズモード -->
-            <section id="quiz-mode" class="mode-section">
-                <div class="quiz-header">
-                    <p class="quiz-score">スコア: <span id="score">0</span> / <span id="total-questions">0</span></p>
-                </div>
+        <!-- 処理ボタン -->
+        <section class="section action-section" id="action-section" style="display: none;">
+            <div class="model-select-group">
+                <label for="gpt-model-select">GPTモデル:</label>
+                <select id="gpt-model-select">
+                    <option value="gpt-4o-mini">gpt-4o-mini（高速・低コスト）</option>
+                    <option value="gpt-4o" selected>gpt-4o（推奨）</option>
+                    <option value="gpt-4-turbo">gpt-4-turbo</option>
+                </select>
+            </div>
+            <button class="primary-btn" id="start-btn">文字起こし &amp; 議事録作成</button>
+        </section>
 
-                <div class="quiz-card">
-                    <p class="quiz-question">「<span id="quiz-word">apple</span>」の意味は?</p>
-                    <div class="quiz-options" id="quiz-options">
-                        <!-- オプションはJSで生成 -->
-                    </div>
-                </div>
+        <!-- 進捗表示 -->
+        <section class="section progress-section" id="progress-section" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text">準備中...</p>
+            <div class="spinner" id="spinner"></div>
+        </section>
 
-                <div class="quiz-result" id="quiz-result" style="display: none;">
-                    <h2 id="result-title">結果</h2>
-                    <p id="result-message"></p>
-                    <button class="control-btn" id="restart-quiz">もう一度</button>
+        <!-- 文字起こし結果 -->
+        <section class="section transcript-section" id="transcript-section" style="display: none;">
+            <h2>文字起こし結果</h2>
+            <div class="transcript-toggle">
+                <button class="toggle-btn" id="toggle-transcript">表示/非表示</button>
+            </div>
+            <div class="transcript-content" id="transcript-content"></div>
+        </section>
+
+        <!-- 議事録結果 -->
+        <section class="section minutes-section" id="minutes-section" style="display: none;">
+            <h2>議事録</h2>
+            <div class="minutes-actions">
+                <button class="action-btn" id="copy-btn">コピー</button>
+                <button class="action-btn" id="download-md-btn">Markdown保存</button>
+                <button class="action-btn" id="download-txt-btn">テキスト保存</button>
+            </div>
+
+            <div class="minutes-content" id="minutes-content">
+                <div class="minutes-block" id="block-purpose">
+                    <h3>目的</h3>
+                    <div class="block-body"></div>
                 </div>
-            </section>
-        </main>
+                <div class="minutes-block" id="block-participants">
+                    <h3>参加者</h3>
+                    <div class="block-body"></div>
+                </div>
+                <div class="minutes-block" id="block-agenda">
+                    <h3>アジェンダ</h3>
+                    <div class="block-body"></div>
+                </div>
+                <div class="minutes-block" id="block-summary">
+                    <h3>サマリー</h3>
+                    <div class="block-body"></div>
+                </div>
+                <div class="minutes-block" id="block-next-actions">
+                    <h3>ネクストアクション</h3>
+                    <div class="block-body"></div>
+                </div>
+                <div class="minutes-block" id="block-customer-feedback">
+                    <h3>お客様からのご意見</h3>
+                    <div class="block-body"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- エラー表示 -->
+        <section class="section error-section" id="error-section" style="display: none;">
+            <div class="error-content" id="error-content"></div>
+        </section>
 
         <footer>
-            <p>学習済み: <span id="learned-count">0</span> 単語</p>
+            <p>動画から自動で議事録を生成 | OpenAI Whisper &amp; GPT</p>
         </footer>
     </div>
 
