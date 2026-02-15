@@ -13,6 +13,7 @@
             <nav>
                 <button class="nav-btn active" data-mode="flashcard">単語カード</button>
                 <button class="nav-btn" data-mode="quiz">クイズ</button>
+                <button class="nav-btn" data-mode="translation">口頭英作文</button>
             </nav>
         </header>
 
@@ -37,9 +38,9 @@
                 <p class="hint-text">カードをクリックして意味を確認</p>
 
                 <div class="flashcard-controls">
-                    <button class="control-btn" id="prev-btn">← 前へ</button>
+                    <button class="control-btn" id="prev-btn">&larr; 前へ</button>
                     <button class="control-btn know-btn" id="know-btn">覚えた!</button>
-                    <button class="control-btn" id="next-btn">次へ →</button>
+                    <button class="control-btn" id="next-btn">次へ &rarr;</button>
                 </div>
             </section>
 
@@ -52,7 +53,6 @@
                 <div class="quiz-card">
                     <p class="quiz-question">「<span id="quiz-word">apple</span>」の意味は?</p>
                     <div class="quiz-options" id="quiz-options">
-                        <!-- オプションはJSで生成 -->
                     </div>
                 </div>
 
@@ -62,6 +62,86 @@
                     <button class="control-btn" id="restart-quiz">もう一度</button>
                 </div>
             </section>
+
+            <!-- 口頭英作文モード -->
+            <section id="translation-mode" class="mode-section">
+                <!-- セットアップ画面 -->
+                <div id="trans-setup" class="trans-setup">
+                    <div class="trans-section-card">
+                        <h3 class="trans-section-title">練習モード</h3>
+                        <div class="trans-mode-selector">
+                            <button class="trans-mode-btn active" data-trans-mode="theme">テーマ別</button>
+                            <button class="trans-mode-btn" data-trans-mode="shuffle">全範囲シャッフル</button>
+                        </div>
+                    </div>
+
+                    <div id="trans-tag-section" class="trans-section-card">
+                        <h3 class="trans-section-title">文法テーマを選択</h3>
+                        <div class="trans-tag-controls">
+                            <button class="trans-tag-toggle-btn" id="trans-select-all">全選択</button>
+                            <button class="trans-tag-toggle-btn" id="trans-deselect-all">全解除</button>
+                        </div>
+                        <div class="trans-tag-list" id="trans-tag-list">
+                            <!-- JS で生成 -->
+                        </div>
+                    </div>
+
+                    <div class="trans-section-card">
+                        <h3 class="trans-section-title">問題数</h3>
+                        <div class="trans-count-selector">
+                            <button class="trans-count-btn" data-count="10">10問</button>
+                            <button class="trans-count-btn active" data-count="20">20問</button>
+                            <button class="trans-count-btn" data-count="30">30問</button>
+                        </div>
+                    </div>
+
+                    <div class="trans-section-card">
+                        <label class="trans-checkbox-label">
+                            <input type="checkbox" id="trans-avoid-recent" checked>
+                            <span>最近出た問題を避ける</span>
+                        </label>
+                    </div>
+
+                    <button class="trans-start-btn" id="trans-start-btn">練習を開始</button>
+                </div>
+
+                <!-- 練習画面 -->
+                <div id="trans-practice" class="trans-practice" style="display:none;">
+                    <div class="trans-practice-header">
+                        <span class="trans-practice-progress" id="trans-progress-text">1 / 20</span>
+                        <span class="trans-practice-tag" id="trans-current-tag"></span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="trans-progress-bar"></div>
+                    </div>
+
+                    <div class="trans-card" id="trans-card">
+                        <p class="trans-jp" id="trans-jp-text"></p>
+                        <div class="trans-answer" id="trans-answer" style="display:none;">
+                            <p class="trans-en" id="trans-en-text"></p>
+                        </div>
+                        <p class="trans-tap-hint" id="trans-tap-hint">タップして答えを表示</p>
+                    </div>
+
+                    <div class="trans-practice-controls">
+                        <button class="control-btn" id="trans-show-btn">答えを見る</button>
+                        <button class="control-btn" id="trans-next-btn" style="display:none;">次へ &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- 結果画面 -->
+                <div id="trans-result" class="trans-result" style="display:none;">
+                    <div class="trans-result-card">
+                        <h2>練習完了!</h2>
+                        <p id="trans-result-summary"></p>
+                        <div class="trans-result-controls">
+                            <button class="control-btn" id="trans-reshuffle-btn">シャッフルし直す</button>
+                            <button class="control-btn" id="trans-same-btn">同じセットでもう一回</button>
+                            <button class="control-btn" id="trans-back-btn">テーマ選択に戻る</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <footer>
@@ -69,6 +149,7 @@
         </footer>
     </div>
 
+    <script src="data/translation_items.json" type="application/json" id="translation-data"></script>
     <script src="app.js"></script>
 </body>
 </html>
