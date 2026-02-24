@@ -6,26 +6,34 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     min-height: 100vh;
     padding: 20px;
 }
 
 .container {
-    max-width: 600px;
+    max-width: 620px;
     margin: 0 auto;
 }
 
+/* ヘッダー */
 header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
 }
 
 header h1 {
     color: white;
-    font-size: 2rem;
-    margin-bottom: 20px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    font-size: 1.8rem;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.02em;
+}
+
+.subtitle {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+    margin-bottom: 18px;
 }
 
 nav {
@@ -35,23 +43,57 @@ nav {
 }
 
 .nav-btn {
-    padding: 12px 24px;
-    border: none;
+    padding: 10px 28px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 25px;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    font-size: 1rem;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
 }
 
 .nav-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: white;
 }
 
 .nav-btn.active {
     background: white;
-    color: #667eea;
+    border-color: white;
+    color: #1a1a2e;
+    font-weight: bold;
+}
+
+/* カテゴリーフィルター */
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.category-btn {
+    padding: 6px 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.category-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+.category-btn.active {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: white;
+    color: #1a1a2e;
     font-weight: bold;
 }
 
@@ -67,41 +109,42 @@ nav {
 /* プログレスバー */
 .progress-bar {
     width: 100%;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 4px;
-    margin-bottom: 10px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    margin-bottom: 8px;
     overflow: hidden;
 }
 
 .progress-fill {
     height: 100%;
-    background: #4CAF50;
-    border-radius: 4px;
-    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    border-radius: 3px;
+    transition: width 0.4s ease;
     width: 0%;
 }
 
 .progress-text {
     text-align: center;
-    color: white;
-    margin-bottom: 20px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.8rem;
+    margin-bottom: 16px;
 }
 
 /* フラッシュカード */
 .flashcard {
     width: 100%;
-    height: 250px;
-    perspective: 1000px;
+    height: 280px;
+    perspective: 1200px;
     cursor: pointer;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .flashcard-inner {
     position: relative;
     width: 100%;
     height: 100%;
-    transition: transform 0.6s;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
     transform-style: preserve-3d;
 }
 
@@ -117,39 +160,65 @@ nav {
     backface-visibility: hidden;
     border-radius: 20px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .flashcard-front {
     background: white;
+    gap: 12px;
 }
 
 .flashcard-front p {
-    font-size: 2.5rem;
-    color: #333;
+    font-size: 1.6rem;
+    color: #1a1a2e;
     font-weight: bold;
+    text-align: center;
+    line-height: 1.4;
 }
 
 .flashcard-back {
-    background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     transform: rotateY(180deg);
 }
 
 .flashcard-back p {
-    font-size: 2rem;
+    font-size: 1.3rem;
     color: white;
     font-weight: bold;
+    text-align: center;
+    line-height: 1.6;
 }
 
-.hint-text {
-    text-align: center;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
-    margin-bottom: 20px;
+.flip-hint {
+    font-size: 0.75rem;
+    color: #aaa;
+    position: absolute;
+    bottom: 16px;
 }
+
+/* カテゴリーバッジ */
+.category-badge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.cat-greeting  { background: #e3f2fd; color: #1565c0; }
+.cat-emotion   { background: #fce4ec; color: #c62828; }
+.cat-request   { background: #e8f5e9; color: #2e7d32; }
+.cat-idiom     { background: #fff3e0; color: #e65100; }
+.cat-business  { background: #ede7f6; color: #4527a0; }
 
 /* コントロールボタン */
 .flashcard-controls {
@@ -161,92 +230,113 @@ nav {
 .control-btn {
     padding: 12px 20px;
     border: none;
-    border-radius: 10px;
-    background: white;
-    color: #667eea;
-    font-size: 1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1a1a2e;
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s ease;
-    font-weight: 500;
+    transition: all 0.2s ease;
+    font-weight: 600;
 }
 
 .control-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .control-btn.know-btn {
-    background: #4CAF50;
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
     color: white;
+    min-width: 110px;
+}
+
+.control-btn.know-btn.learned {
+    background: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .control-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.35;
     cursor: not-allowed;
     transform: none;
+    box-shadow: none;
 }
 
 /* クイズモード */
 .quiz-header {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .quiz-score {
-    color: white;
-    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.1rem;
+    font-weight: 600;
 }
 
 .quiz-card {
     background: white;
     border-radius: 20px;
-    padding: 30px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 28px 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
     margin-bottom: 20px;
 }
 
-.quiz-question {
-    font-size: 1.5rem;
-    color: #333;
+.quiz-label {
+    font-size: 0.8rem;
+    color: #999;
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
-.quiz-question span {
-    color: #667eea;
+.quiz-phrase {
+    font-size: 1.4rem;
+    color: #1a1a2e;
     font-weight: bold;
+    text-align: center;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    padding: 12px 8px;
+    background: #f5f5ff;
+    border-radius: 12px;
+    border-left: 4px solid #7c4dff;
 }
 
 .quiz-options {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .quiz-option {
-    padding: 15px 20px;
-    border: 2px solid #e0e0e0;
+    padding: 14px 18px;
+    border: 2px solid #e8e8e8;
     border-radius: 12px;
     background: white;
-    font-size: 1.1rem;
+    font-size: 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     text-align: left;
+    color: #333;
+    line-height: 1.4;
 }
 
 .quiz-option:hover {
-    border-color: #667eea;
-    background: #f8f9ff;
+    border-color: #7c4dff;
+    background: #f5f0ff;
 }
 
 .quiz-option.correct {
-    border-color: #4CAF50;
+    border-color: #43a047;
     background: #e8f5e9;
     color: #2e7d32;
+    font-weight: 600;
 }
 
 .quiz-option.wrong {
-    border-color: #f44336;
+    border-color: #e53935;
     background: #ffebee;
     color: #c62828;
 }
@@ -259,51 +349,53 @@ nav {
 .quiz-result {
     background: white;
     border-radius: 20px;
-    padding: 40px;
+    padding: 40px 30px;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
 }
 
 .quiz-result h2 {
-    font-size: 2rem;
-    margin-bottom: 15px;
-    color: #333;
+    font-size: 1.8rem;
+    margin-bottom: 14px;
+    color: #1a1a2e;
 }
 
 .quiz-result p {
-    font-size: 1.2rem;
-    color: #666;
-    margin-bottom: 25px;
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 24px;
+    line-height: 1.6;
 }
 
 /* フッター */
 footer {
     text-align: center;
-    margin-top: 30px;
-    color: rgba(255, 255, 255, 0.8);
+    margin-top: 24px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
 }
 
 footer span {
     font-weight: bold;
-    color: white;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 /* レスポンシブ対応 */
 @media (max-width: 480px) {
     header h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
 
     .flashcard {
-        height: 200px;
+        height: 250px;
     }
 
     .flashcard-front p {
-        font-size: 2rem;
+        font-size: 1.3rem;
     }
 
     .flashcard-back p {
-        font-size: 1.5rem;
+        font-size: 1.1rem;
     }
 
     .flashcard-controls {
@@ -311,7 +403,25 @@ footer span {
     }
 
     .control-btn {
-        padding: 10px 15px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+    }
+
+    .category-filter {
+        gap: 6px;
+    }
+
+    .category-btn {
+        padding: 5px 10px;
+        font-size: 0.75rem;
+    }
+
+    .quiz-phrase {
+        font-size: 1.1rem;
+    }
+
+    .quiz-option {
         font-size: 0.9rem;
+        padding: 12px 14px;
     }
 }

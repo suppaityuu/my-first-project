@@ -3,22 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Learning App</title>
+    <title>ネイティブ英語フレーズ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>English Learning App</h1>
+            <h1>ネイティブ英語フレーズ</h1>
+            <p class="subtitle">ネイティブがよく使う表現を身につけよう</p>
             <nav>
-                <button class="nav-btn active" data-mode="flashcard">単語カード</button>
+                <button class="nav-btn active" data-mode="flashcard">フレーズカード</button>
                 <button class="nav-btn" data-mode="quiz">クイズ</button>
             </nav>
         </header>
 
         <main>
-            <!-- フラッシュカードモード -->
+            <!-- フレーズカードモード -->
             <section id="flashcard-mode" class="mode-section active">
+
+                <!-- カテゴリーフィルター -->
+                <div class="category-filter">
+                    <button class="category-btn active" data-category="all">全て</button>
+                    <button class="category-btn" data-category="greeting">挨拶</button>
+                    <button class="category-btn" data-category="emotion">感情</button>
+                    <button class="category-btn" data-category="request">依頼・提案</button>
+                    <button class="category-btn" data-category="idiom">慣用句</button>
+                    <button class="category-btn" data-category="business">ビジネス</button>
+                </div>
+
                 <div class="progress-bar">
                     <div class="progress-fill" id="flashcard-progress"></div>
                 </div>
@@ -27,14 +39,15 @@
                 <div class="flashcard" id="flashcard">
                     <div class="flashcard-inner">
                         <div class="flashcard-front">
-                            <p id="word-english">apple</p>
+                            <span class="category-badge" id="phrase-category-badge"></span>
+                            <p id="phrase-english"></p>
+                            <span class="flip-hint">タップして日本語を確認</span>
                         </div>
                         <div class="flashcard-back">
-                            <p id="word-japanese">りんご</p>
+                            <p id="phrase-japanese"></p>
                         </div>
                     </div>
                 </div>
-                <p class="hint-text">カードをクリックして意味を確認</p>
 
                 <div class="flashcard-controls">
                     <button class="control-btn" id="prev-btn">← 前へ</button>
@@ -50,7 +63,8 @@
                 </div>
 
                 <div class="quiz-card">
-                    <p class="quiz-question">「<span id="quiz-word">apple</span>」の意味は?</p>
+                    <p class="quiz-label">次のフレーズの意味は？</p>
+                    <p class="quiz-phrase" id="quiz-phrase"></p>
                     <div class="quiz-options" id="quiz-options">
                         <!-- オプションはJSで生成 -->
                     </div>
@@ -65,7 +79,7 @@
         </main>
 
         <footer>
-            <p>学習済み: <span id="learned-count">0</span> 単語</p>
+            <p>学習済み: <span id="learned-count">0</span> フレーズ / 全 50 フレーズ</p>
         </footer>
     </div>
 

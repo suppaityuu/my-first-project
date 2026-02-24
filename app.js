@@ -1,48 +1,85 @@
-// 単語データ
-const vocabulary = [
-    { english: "apple", japanese: "りんご" },
-    { english: "book", japanese: "本" },
-    { english: "cat", japanese: "猫" },
-    { english: "dog", japanese: "犬" },
-    { english: "elephant", japanese: "象" },
-    { english: "flower", japanese: "花" },
-    { english: "garden", japanese: "庭" },
-    { english: "house", japanese: "家" },
-    { english: "island", japanese: "島" },
-    { english: "juice", japanese: "ジュース" },
-    { english: "kitchen", japanese: "台所" },
-    { english: "library", japanese: "図書館" },
-    { english: "mountain", japanese: "山" },
-    { english: "notebook", japanese: "ノート" },
-    { english: "ocean", japanese: "海" },
-    { english: "piano", japanese: "ピアノ" },
-    { english: "question", japanese: "質問" },
-    { english: "rainbow", japanese: "虹" },
-    { english: "school", japanese: "学校" },
-    { english: "tree", japanese: "木" },
-    { english: "umbrella", japanese: "傘" },
-    { english: "village", japanese: "村" },
-    { english: "window", japanese: "窓" },
-    { english: "yesterday", japanese: "昨日" },
-    { english: "beautiful", japanese: "美しい" },
-    { english: "difficult", japanese: "難しい" },
-    { english: "important", japanese: "重要な" },
-    { english: "delicious", japanese: "おいしい" },
-    { english: "friend", japanese: "友達" },
-    { english: "happy", japanese: "幸せな" }
+// ネイティブがよく使うフレーズデータ
+const phrases = [
+    // 挨拶・日常会話
+    { english: "What's up?", japanese: "最近どう？/ 元気？", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "How's it going?", japanese: "調子はどう？", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Long time no see!", japanese: "久しぶり！", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Take care!", japanese: "気をつけてね！", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Catch you later!", japanese: "またね！", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "My pleasure.", japanese: "どういたしまして。", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Not bad.", japanese: "まあまあだよ。", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Same here.", japanese: "私もそうだよ。", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "Fair enough.", japanese: "まあ、そうだね。", category: "greeting", categoryLabel: "挨拶・日常会話" },
+    { english: "No worries!", japanese: "気にしないで！", category: "greeting", categoryLabel: "挨拶・日常会話" },
+
+    // 感情・リアクション
+    { english: "I'm blown away.", japanese: "すごく驚いた。/ 感動した。", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "That's a bummer.", japanese: "それは残念だね。", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "No way!", japanese: "まさか！/ 嘘でしょ！", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "Tell me about it!", japanese: "本当にそう！/ わかる！", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "I'm all ears.", japanese: "聞いてるよ。/ 話して。", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "You're telling me!", japanese: "そうだよね！/ まったくだ！", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "I can't complain.", japanese: "まあ悪くないよ。", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "I'm on the fence.", japanese: "まだ決めかねてる。", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "You're kidding me!", japanese: "冗談でしょ！", category: "emotion", categoryLabel: "感情・リアクション" },
+    { english: "It's a long shot.", japanese: "難しいかもしれないけど。", category: "emotion", categoryLabel: "感情・リアクション" },
+
+    // 依頼・提案
+    { english: "Could you give me a hand?", japanese: "手伝ってもらえる？", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Feel free to ask.", japanese: "遠慮なく聞いてください。", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Let's call it a day.", japanese: "今日はここまでにしよう。", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Let me know if you need anything.", japanese: "何かあったら言ってね。", category: "request", categoryLabel: "依頼・提案" },
+    { english: "What do you say?", japanese: "どう思う？/ どうする？", category: "request", categoryLabel: "依頼・提案" },
+    { english: "I'll pass.", japanese: "遠慮しとくよ。", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Count me in!", japanese: "私も参加する！", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Go for it!", japanese: "やってみて！/ 頑張れ！", category: "request", categoryLabel: "依頼・提案" },
+    { english: "It's on me.", japanese: "私がおごるよ。", category: "request", categoryLabel: "依頼・提案" },
+    { english: "Do you mind if I join?", japanese: "一緒にいいですか？", category: "request", categoryLabel: "依頼・提案" },
+
+    // 慣用句・イディオム
+    { english: "Hit the sack.", japanese: "寝る。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "Break a leg!", japanese: "頑張って！（本番前に）", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "Hang in there!", japanese: "頑張って！/ もう少しだよ！", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "Keep it up!", japanese: "その調子で続けて！", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "It's a piece of cake.", japanese: "余裕だよ。/ 簡単だよ。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "It's up to you.", japanese: "あなた次第だよ。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "I'm good to go.", japanese: "準備できてるよ。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "Let's get the ball rolling.", japanese: "さあ始めよう。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "That's the thing.", japanese: "それが問題なんだよ。", category: "idiom", categoryLabel: "慣用句・イディオム" },
+    { english: "Speak of the devil!", japanese: "噂をすれば！", category: "idiom", categoryLabel: "慣用句・イディオム" },
+
+    // ビジネス
+    { english: "I'll keep that in mind.", japanese: "覚えておきます。", category: "business", categoryLabel: "ビジネス" },
+    { english: "Could you elaborate on that?", japanese: "もう少し詳しく教えてもらえますか？", category: "business", categoryLabel: "ビジネス" },
+    { english: "Let's touch base soon.", japanese: "近々連絡を取りましょう。", category: "business", categoryLabel: "ビジネス" },
+    { english: "I'll get back to you.", japanese: "後でご連絡します。", category: "business", categoryLabel: "ビジネス" },
+    { english: "I'm looking forward to it.", japanese: "楽しみにしています。", category: "business", categoryLabel: "ビジネス" },
+    { english: "Let's wrap this up.", japanese: "まとめましょう。", category: "business", categoryLabel: "ビジネス" },
+    { english: "I'll take care of it.", japanese: "私が対処します。", category: "business", categoryLabel: "ビジネス" },
+    { english: "Do you have a moment?", japanese: "少しよろしいですか？", category: "business", categoryLabel: "ビジネス" },
+    { english: "That's a great point.", japanese: "おっしゃる通りですね。", category: "business", categoryLabel: "ビジネス" },
+    { english: "Let's move on.", japanese: "次に進みましょう。", category: "business", categoryLabel: "ビジネス" },
 ];
 
 // アプリの状態
 let currentIndex = 0;
-let learnedWords = new Set();
+let learnedPhrases = new Set();
 let quizScore = 0;
 let quizQuestions = [];
 let currentQuizIndex = 0;
+let currentCategory = 'all';
+
+// フィルター後のフレーズを取得
+function getFilteredPhrases() {
+    if (currentCategory === 'all') return phrases;
+    return phrases.filter(p => p.category === currentCategory);
+}
 
 // DOM要素
 const flashcard = document.getElementById('flashcard');
-const wordEnglish = document.getElementById('word-english');
-const wordJapanese = document.getElementById('word-japanese');
+const phraseEnglish = document.getElementById('phrase-english');
+const phraseJapanese = document.getElementById('phrase-japanese');
+const phraseCategoryBadge = document.getElementById('phrase-category-badge');
 const prevBtn = document.getElementById('prev-btn');
 const nextBtn = document.getElementById('next-btn');
 const knowBtn = document.getElementById('know-btn');
@@ -51,9 +88,10 @@ const flashcardProgressText = document.getElementById('flashcard-progress-text')
 const learnedCount = document.getElementById('learned-count');
 const navBtns = document.querySelectorAll('.nav-btn');
 const modeSections = document.querySelectorAll('.mode-section');
+const categoryBtns = document.querySelectorAll('.category-btn');
 
 // クイズ要素
-const quizWord = document.getElementById('quiz-word');
+const quizPhraseDisplay = document.getElementById('quiz-phrase');
 const quizOptions = document.getElementById('quiz-options');
 const scoreElement = document.getElementById('score');
 const totalQuestionsElement = document.getElementById('total-questions');
@@ -63,38 +101,44 @@ const resultMessage = document.getElementById('result-message');
 const restartQuizBtn = document.getElementById('restart-quiz');
 const quizCard = document.querySelector('.quiz-card');
 
-// LocalStorageから学習済み単語を読み込む
-function loadLearnedWords() {
-    const saved = localStorage.getItem('learnedWords');
+// LocalStorageから学習済みフレーズを読み込む
+function loadLearnedPhrases() {
+    const saved = localStorage.getItem('learnedPhrases');
     if (saved) {
-        learnedWords = new Set(JSON.parse(saved));
+        learnedPhrases = new Set(JSON.parse(saved));
         updateLearnedCount();
     }
 }
 
-// 学習済み単語を保存
-function saveLearnedWords() {
-    localStorage.setItem('learnedWords', JSON.stringify([...learnedWords]));
+// 学習済みフレーズを保存
+function saveLearnedPhrases() {
+    localStorage.setItem('learnedPhrases', JSON.stringify([...learnedPhrases]));
 }
 
 // フラッシュカードの更新
 function updateFlashcard() {
-    const word = vocabulary[currentIndex];
-    wordEnglish.textContent = word.english;
-    wordJapanese.textContent = word.japanese;
+    const filtered = getFilteredPhrases();
+    if (filtered.length === 0) return;
+
+    if (currentIndex >= filtered.length) currentIndex = 0;
+
+    const phrase = filtered[currentIndex];
+    phraseEnglish.textContent = phrase.english;
+    phraseJapanese.textContent = phrase.japanese;
+    phraseCategoryBadge.textContent = phrase.categoryLabel;
+    phraseCategoryBadge.className = `category-badge cat-${phrase.category}`;
+
     flashcard.classList.remove('flipped');
 
-    // ボタンの状態更新
     prevBtn.disabled = currentIndex === 0;
-    nextBtn.disabled = currentIndex === vocabulary.length - 1;
+    nextBtn.disabled = currentIndex === filtered.length - 1;
 
-    // 覚えたボタンの状態
-    if (learnedWords.has(word.english)) {
+    if (learnedPhrases.has(phrase.english)) {
         knowBtn.textContent = '✓ 覚えた';
-        knowBtn.style.opacity = '0.7';
+        knowBtn.classList.add('learned');
     } else {
         knowBtn.textContent = '覚えた!';
-        knowBtn.style.opacity = '1';
+        knowBtn.classList.remove('learned');
     }
 
     updateProgress();
@@ -102,14 +146,15 @@ function updateFlashcard() {
 
 // プログレスバーの更新
 function updateProgress() {
-    const progress = ((currentIndex + 1) / vocabulary.length) * 100;
+    const filtered = getFilteredPhrases();
+    const progress = filtered.length > 0 ? ((currentIndex + 1) / filtered.length) * 100 : 0;
     flashcardProgress.style.width = `${progress}%`;
-    flashcardProgressText.textContent = `${currentIndex + 1} / ${vocabulary.length}`;
+    flashcardProgressText.textContent = `${currentIndex + 1} / ${filtered.length}`;
 }
 
 // 学習済みカウントの更新
 function updateLearnedCount() {
-    learnedCount.textContent = learnedWords.size;
+    learnedCount.textContent = learnedPhrases.size;
 }
 
 // カードをめくる
@@ -127,7 +172,8 @@ prevBtn.addEventListener('click', () => {
 
 // 次のカードへ
 nextBtn.addEventListener('click', () => {
-    if (currentIndex < vocabulary.length - 1) {
+    const filtered = getFilteredPhrases();
+    if (currentIndex < filtered.length - 1) {
         currentIndex++;
         updateFlashcard();
     }
@@ -135,15 +181,37 @@ nextBtn.addEventListener('click', () => {
 
 // 覚えたボタン
 knowBtn.addEventListener('click', () => {
-    const word = vocabulary[currentIndex].english;
-    if (learnedWords.has(word)) {
-        learnedWords.delete(word);
+    const filtered = getFilteredPhrases();
+    const phrase = filtered[currentIndex].english;
+    if (learnedPhrases.has(phrase)) {
+        learnedPhrases.delete(phrase);
     } else {
-        learnedWords.add(word);
+        learnedPhrases.add(phrase);
+        // 次のカードへ自動で進む
+        if (currentIndex < filtered.length - 1) {
+            setTimeout(() => {
+                currentIndex++;
+                updateFlashcard();
+            }, 400);
+            return;
+        }
     }
-    saveLearnedWords();
+    saveLearnedPhrases();
     updateLearnedCount();
     updateFlashcard();
+});
+
+// カテゴリーフィルター
+categoryBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentCategory = btn.dataset.category;
+        currentIndex = 0;
+
+        categoryBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        updateFlashcard();
+    });
 });
 
 // モード切り替え
@@ -151,11 +219,9 @@ navBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         const mode = btn.dataset.mode;
 
-        // ナビゲーションボタンの状態更新
         navBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
-        // セクションの表示切り替え
         modeSections.forEach(section => {
             section.classList.remove('active');
             if (section.id === `${mode}-mode`) {
@@ -163,7 +229,6 @@ navBtns.forEach(btn => {
             }
         });
 
-        // クイズモードの場合、新しいクイズを開始
         if (mode === 'quiz') {
             startQuiz();
         }
@@ -174,7 +239,8 @@ navBtns.forEach(btn => {
 function startQuiz() {
     quizScore = 0;
     currentQuizIndex = 0;
-    quizQuestions = shuffleArray([...vocabulary]).slice(0, 10);
+    const pool = currentCategory === 'all' ? phrases : getFilteredPhrases();
+    quizQuestions = shuffleArray([...pool]).slice(0, Math.min(10, pool.length));
 
     scoreElement.textContent = '0';
     totalQuestionsElement.textContent = quizQuestions.length;
@@ -193,14 +259,14 @@ function showQuizQuestion() {
     }
 
     const question = quizQuestions[currentQuizIndex];
-    quizWord.textContent = question.english;
+    quizPhraseDisplay.textContent = question.english;
 
     // 選択肢を生成（正解 + 間違い3つ）
-    const wrongAnswers = vocabulary
-        .filter(w => w.english !== question.english)
+    const wrongAnswers = phrases
+        .filter(p => p.english !== question.english)
         .sort(() => Math.random() - 0.5)
         .slice(0, 3)
-        .map(w => w.japanese);
+        .map(p => p.japanese);
 
     const options = shuffleArray([question.japanese, ...wrongAnswers]);
 
@@ -225,7 +291,6 @@ function handleAnswer(selected, correct, button) {
         scoreElement.textContent = quizScore;
     } else {
         button.classList.add('wrong');
-        // 正解を表示
         buttons.forEach(btn => {
             if (btn.textContent === correct) {
                 btn.classList.add('correct');
@@ -233,7 +298,6 @@ function handleAnswer(selected, correct, button) {
         });
     }
 
-    // 次の問題へ
     setTimeout(() => {
         currentQuizIndex++;
         showQuizQuestion();
@@ -248,17 +312,17 @@ function showQuizResult() {
     const percentage = (quizScore / quizQuestions.length) * 100;
 
     if (percentage === 100) {
-        resultTitle.textContent = '🎉 パーフェクト!';
-        resultMessage.textContent = `全問正解です! すばらしい!`;
+        resultTitle.textContent = 'パーフェクト!';
+        resultMessage.textContent = `全問正解！ネイティブ表現をマスターしてる！`;
     } else if (percentage >= 80) {
-        resultTitle.textContent = '🌟 素晴らしい!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解!`;
+        resultTitle.textContent = '素晴らしい!';
+        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解！もう少しで完璧！`;
     } else if (percentage >= 60) {
-        resultTitle.textContent = '👍 よくできました!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解! もう少し!`;
+        resultTitle.textContent = 'よくできました!';
+        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解！引き続き頑張ろう！`;
     } else {
-        resultTitle.textContent = '📚 頑張りましょう!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解。復習しましょう!`;
+        resultTitle.textContent = '頑張りましょう!';
+        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解。フレーズカードで復習しよう！`;
     }
 }
 
@@ -275,5 +339,5 @@ function shuffleArray(array) {
 restartQuizBtn.addEventListener('click', startQuiz);
 
 // 初期化
-loadLearnedWords();
+loadLearnedPhrases();
 updateFlashcard();
