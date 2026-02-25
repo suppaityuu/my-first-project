@@ -1,279 +1,487 @@
-// 単語データ
-const vocabulary = [
-    { english: "apple", japanese: "りんご" },
-    { english: "book", japanese: "本" },
-    { english: "cat", japanese: "猫" },
-    { english: "dog", japanese: "犬" },
-    { english: "elephant", japanese: "象" },
-    { english: "flower", japanese: "花" },
-    { english: "garden", japanese: "庭" },
-    { english: "house", japanese: "家" },
-    { english: "island", japanese: "島" },
-    { english: "juice", japanese: "ジュース" },
-    { english: "kitchen", japanese: "台所" },
-    { english: "library", japanese: "図書館" },
-    { english: "mountain", japanese: "山" },
-    { english: "notebook", japanese: "ノート" },
-    { english: "ocean", japanese: "海" },
-    { english: "piano", japanese: "ピアノ" },
-    { english: "question", japanese: "質問" },
-    { english: "rainbow", japanese: "虹" },
-    { english: "school", japanese: "学校" },
-    { english: "tree", japanese: "木" },
-    { english: "umbrella", japanese: "傘" },
-    { english: "village", japanese: "村" },
-    { english: "window", japanese: "窓" },
-    { english: "yesterday", japanese: "昨日" },
-    { english: "beautiful", japanese: "美しい" },
-    { english: "difficult", japanese: "難しい" },
-    { english: "important", japanese: "重要な" },
-    { english: "delicious", japanese: "おいしい" },
-    { english: "friend", japanese: "友達" },
-    { english: "happy", japanese: "幸せな" }
-];
+// =====================================================
+// 文字起こしアプリ - 長時間音声・動画対応
+// Whisper (transformers.js) + Web Speech API
+// =====================================================
 
-// アプリの状態
-let currentIndex = 0;
-let learnedWords = new Set();
-let quizScore = 0;
-let quizQuestions = [];
-let currentQuizIndex = 0;
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
 
-// DOM要素
-const flashcard = document.getElementById('flashcard');
-const wordEnglish = document.getElementById('word-english');
-const wordJapanese = document.getElementById('word-japanese');
-const prevBtn = document.getElementById('prev-btn');
-const nextBtn = document.getElementById('next-btn');
-const knowBtn = document.getElementById('know-btn');
-const flashcardProgress = document.getElementById('flashcard-progress');
-const flashcardProgressText = document.getElementById('flashcard-progress-text');
-const learnedCount = document.getElementById('learned-count');
-const navBtns = document.querySelectorAll('.nav-btn');
-const modeSections = document.querySelectorAll('.mode-section');
+// キャッシュ有効化
+env.allowLocalModels = false;
+env.useBrowserCache = true;
 
-// クイズ要素
-const quizWord = document.getElementById('quiz-word');
-const quizOptions = document.getElementById('quiz-options');
-const scoreElement = document.getElementById('score');
-const totalQuestionsElement = document.getElementById('total-questions');
-const quizResult = document.getElementById('quiz-result');
-const resultTitle = document.getElementById('result-title');
-const resultMessage = document.getElementById('result-message');
-const restartQuizBtn = document.getElementById('restart-quiz');
-const quizCard = document.querySelector('.quiz-card');
+// =====================================================
+// State
+// =====================================================
+let selectedFile = null;
+let transcriber = null;
+let currentModelId = null;
+let isTranscribing = false;
+let cancelRequested = false;
+let isMicRecording = false;
+let recognition = null;
+let micTranscript = '';
 
-// LocalStorageから学習済み単語を読み込む
-function loadLearnedWords() {
-    const saved = localStorage.getItem('learnedWords');
-    if (saved) {
-        learnedWords = new Set(JSON.parse(saved));
-        updateLearnedCount();
-    }
+// =====================================================
+// DOM refs
+// =====================================================
+const uploadArea      = document.getElementById('upload-area');
+const fileInput       = document.getElementById('file-input');
+const fileInfoEl      = document.getElementById('file-info');
+const fileNameEl      = document.getElementById('file-name');
+const fileDetailEl    = document.getElementById('file-detail');
+const changeFileBtn   = document.getElementById('change-file-btn');
+const languageSel     = document.getElementById('language-select');
+const modelSel        = document.getElementById('model-select');
+const tsToggle        = document.getElementById('timestamps-toggle');
+const transcribeBtn   = document.getElementById('transcribe-btn');
+const cancelBtn       = document.getElementById('cancel-btn');
+const modelStatus     = document.getElementById('model-status');
+const modelStatusText = document.getElementById('model-status-text');
+const modelProgress   = document.getElementById('model-progress-fill');
+const progressCard    = document.getElementById('transcription-progress');
+const progressLabel   = document.getElementById('progress-label');
+const progressPct     = document.getElementById('progress-pct');
+const progressFill    = document.getElementById('transcription-fill');
+const progressDetail  = document.getElementById('progress-detail');
+const resultsSection  = document.getElementById('results-section');
+const resultsStats    = document.getElementById('results-stats');
+const transcriptText  = document.getElementById('transcript-text');
+const copyBtn         = document.getElementById('copy-btn');
+const downloadBtn     = document.getElementById('download-btn');
+const clearBtn        = document.getElementById('clear-btn');
+const modeTabs        = document.querySelectorAll('.mode-tab');
+const modeSections    = document.querySelectorAll('.mode-section');
+const micBtn          = document.getElementById('mic-btn');
+const micStatus       = document.getElementById('mic-status');
+const micVisualizer   = document.getElementById('mic-visualizer');
+const micLangSel      = document.getElementById('mic-language-select');
+
+// =====================================================
+// Utilities
+// =====================================================
+function formatDuration(seconds) {
+    if (!isFinite(seconds) || isNaN(seconds)) return '不明';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    if (h > 0) return `${h}時間${m}分${s}秒`;
+    if (m > 0) return `${m}分${s}秒`;
+    return `${s}秒`;
 }
 
-// 学習済み単語を保存
-function saveLearnedWords() {
-    localStorage.setItem('learnedWords', JSON.stringify([...learnedWords]));
+function formatFileSize(bytes) {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// フラッシュカードの更新
-function updateFlashcard() {
-    const word = vocabulary[currentIndex];
-    wordEnglish.textContent = word.english;
-    wordJapanese.textContent = word.japanese;
-    flashcard.classList.remove('flipped');
-
-    // ボタンの状態更新
-    prevBtn.disabled = currentIndex === 0;
-    nextBtn.disabled = currentIndex === vocabulary.length - 1;
-
-    // 覚えたボタンの状態
-    if (learnedWords.has(word.english)) {
-        knowBtn.textContent = '✓ 覚えた';
-        knowBtn.style.opacity = '0.7';
-    } else {
-        knowBtn.textContent = '覚えた!';
-        knowBtn.style.opacity = '1';
-    }
-
-    updateProgress();
+function escapeHtml(str) {
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
 }
 
-// プログレスバーの更新
-function updateProgress() {
-    const progress = ((currentIndex + 1) / vocabulary.length) * 100;
-    flashcardProgress.style.width = `${progress}%`;
-    flashcardProgressText.textContent = `${currentIndex + 1} / ${vocabulary.length}`;
+function setProgress(pct, label, detail) {
+    progressFill.style.width = `${pct}%`;
+    progressPct.textContent = `${Math.round(pct)}%`;
+    if (label) progressLabel.textContent = label;
+    if (detail !== undefined) progressDetail.textContent = detail;
 }
 
-// 学習済みカウントの更新
-function updateLearnedCount() {
-    learnedCount.textContent = learnedWords.size;
-}
-
-// カードをめくる
-flashcard.addEventListener('click', () => {
-    flashcard.classList.toggle('flipped');
+// =====================================================
+// Mode switching
+// =====================================================
+modeTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        modeTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        modeSections.forEach(s => s.classList.remove('active'));
+        document.getElementById(`${tab.dataset.mode}-mode`).classList.add('active');
+    });
 });
 
-// 前のカードへ
-prevBtn.addEventListener('click', () => {
-    if (currentIndex > 0) {
-        currentIndex--;
-        updateFlashcard();
-    }
+// =====================================================
+// File selection
+// =====================================================
+uploadArea.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+});
+fileInput.addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+changeFileBtn.addEventListener('click', () => {
+    resetFileUI();
+    fileInput.value = '';
 });
 
-// 次のカードへ
-nextBtn.addEventListener('click', () => {
-    if (currentIndex < vocabulary.length - 1) {
-        currentIndex++;
-        updateFlashcard();
+async function handleFile(file) {
+    selectedFile = file;
+
+    // Get audio duration
+    const url = URL.createObjectURL(file);
+    const audio = new Audio(url);
+    const duration = await new Promise(resolve => {
+        audio.onloadedmetadata = () => resolve(audio.duration);
+        audio.onerror = () => resolve(NaN);
+        setTimeout(() => resolve(NaN), 3000);
+    });
+    URL.revokeObjectURL(url);
+
+    fileNameEl.textContent = file.name;
+    fileDetailEl.textContent = `${formatFileSize(file.size)}  |  ${formatDuration(duration)}`;
+    uploadArea.style.display = 'none';
+    fileInfoEl.style.display = 'flex';
+    transcribeBtn.disabled = false;
+}
+
+function resetFileUI() {
+    selectedFile = null;
+    uploadArea.style.display = 'flex';
+    fileInfoEl.style.display = 'none';
+    transcribeBtn.disabled = true;
+}
+
+// =====================================================
+// Audio loading & resampling
+// =====================================================
+async function loadAudioData(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const ctx = new AudioContext();
+    const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+    await ctx.close();
+
+    const originalRate = audioBuffer.sampleRate;
+    const targetRate = 16000;
+    const raw = audioBuffer.getChannelData(0); // mono
+
+    if (originalRate === targetRate) return raw;
+
+    // Linear interpolation resampling to 16kHz
+    const ratio = originalRate / targetRate;
+    const newLength = Math.round(raw.length / ratio);
+    const resampled = new Float32Array(newLength);
+    for (let i = 0; i < newLength; i++) {
+        const pos = i * ratio;
+        const lo = Math.floor(pos);
+        const hi = Math.min(lo + 1, raw.length - 1);
+        const frac = pos - lo;
+        resampled[i] = raw[lo] * (1 - frac) + raw[hi] * frac;
     }
-});
+    return resampled;
+}
 
-// 覚えたボタン
-knowBtn.addEventListener('click', () => {
-    const word = vocabulary[currentIndex].english;
-    if (learnedWords.has(word)) {
-        learnedWords.delete(word);
-    } else {
-        learnedWords.add(word);
-    }
-    saveLearnedWords();
-    updateLearnedCount();
-    updateFlashcard();
-});
+// =====================================================
+// Model loading
+// =====================================================
+async function loadModel(modelId) {
+    if (transcriber && currentModelId === modelId) return;
 
-// モード切り替え
-navBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const mode = btn.dataset.mode;
+    cancelRequested = false;
+    modelStatus.style.display = 'block';
+    modelStatusText.textContent = 'モデルを準備中...';
+    modelProgress.style.width = '0%';
 
-        // ナビゲーションボタンの状態更新
-        navBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        // セクションの表示切り替え
-        modeSections.forEach(section => {
-            section.classList.remove('active');
-            if (section.id === `${mode}-mode`) {
-                section.classList.add('active');
+    transcriber = await pipeline('automatic-speech-recognition', modelId, {
+        progress_callback: info => {
+            if (info.status === 'downloading') {
+                const pct = info.total ? Math.round(info.loaded / info.total * 100) : 0;
+                modelProgress.style.width = `${pct}%`;
+                const loaded = (info.loaded / 1024 / 1024).toFixed(1);
+                const total  = info.total ? (info.total / 1024 / 1024).toFixed(1) : '?';
+                modelStatusText.textContent = `ダウンロード中... ${pct}% (${loaded}MB / ${total}MB)`;
+            } else if (info.status === 'loading') {
+                modelProgress.style.width = '90%';
+                modelStatusText.textContent = 'モデルを初期化中...';
+            } else if (info.status === 'ready') {
+                modelProgress.style.width = '100%';
+                modelStatusText.textContent = '✅ モデルの読み込み完了';
             }
-        });
-
-        // クイズモードの場合、新しいクイズを開始
-        if (mode === 'quiz') {
-            startQuiz();
         }
     });
+
+    currentModelId = modelId;
+    setTimeout(() => { modelStatus.style.display = 'none'; }, 1500);
+}
+
+// =====================================================
+// Transcription
+// =====================================================
+transcribeBtn.addEventListener('click', startTranscription);
+cancelBtn.addEventListener('click', () => {
+    cancelRequested = true;
+    cancelBtn.disabled = true;
+    cancelBtn.textContent = 'キャンセル中...';
 });
 
-// クイズを開始
-function startQuiz() {
-    quizScore = 0;
-    currentQuizIndex = 0;
-    quizQuestions = shuffleArray([...vocabulary]).slice(0, 10);
+async function startTranscription() {
+    if (!selectedFile || isTranscribing) return;
 
-    scoreElement.textContent = '0';
-    totalQuestionsElement.textContent = quizQuestions.length;
+    isTranscribing = true;
+    cancelRequested = false;
+    transcribeBtn.style.display = 'none';
+    cancelBtn.style.display = 'block';
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = 'キャンセル';
+    progressCard.style.display = 'block';
+    resultsSection.style.display = 'none';
 
-    quizResult.style.display = 'none';
-    quizCard.style.display = 'block';
+    const modelId  = modelSel.value;
+    const language = languageSel.value;
+    const showTs   = tsToggle.checked;
+    const startTime = Date.now();
 
-    showQuizQuestion();
-}
+    try {
+        // Step 1: Load model
+        setProgress(0, 'モデルを準備中...', '');
+        await loadModel(modelId);
+        if (cancelRequested) throw new Error('cancelled');
 
-// クイズの問題を表示
-function showQuizQuestion() {
-    if (currentQuizIndex >= quizQuestions.length) {
-        showQuizResult();
-        return;
+        // Step 2: Decode audio
+        setProgress(5, '音声データを読み込み中...', selectedFile.name);
+        const audioData = await loadAudioData(selectedFile);
+        const totalDuration = audioData.length / 16000;
+        if (cancelRequested) throw new Error('cancelled');
+
+        // Step 3: Chunk and transcribe
+        const CHUNK_S  = 28;   // 28 seconds per chunk
+        const STRIDE_S = 4;    // 4 seconds overlap
+        const SR       = 16000;
+        const chunkLen = CHUNK_S * SR;
+        const strideLen = STRIDE_S * SR;
+        const step = chunkLen - strideLen;
+
+        // Build chunk list
+        const chunks = [];
+        for (let offset = 0; offset < audioData.length; offset += step) {
+            chunks.push({
+                data: audioData.slice(offset, Math.min(offset + chunkLen, audioData.length)),
+                startSec: offset / SR
+            });
+        }
+
+        let allSegments = [];
+        let plainText   = '';
+
+        for (let i = 0; i < chunks.length; i++) {
+            if (cancelRequested) throw new Error('cancelled');
+
+            const { data, startSec } = chunks[i];
+            const result = await transcriber(data, {
+                language,
+                task: 'transcribe',
+                return_timestamps: showTs,
+            });
+
+            if (showTs && result.chunks) {
+                result.chunks.forEach(seg => {
+                    const t = seg.timestamp;
+                    allSegments.push({
+                        text: seg.text.trim(),
+                        start: startSec + (t ? t[0] : 0),
+                    });
+                });
+            } else {
+                plainText += result.text;
+            }
+
+            const pct = 5 + Math.round((i + 1) / chunks.length * 90);
+            const elapsed = ((Date.now() - startTime) / 1000).toFixed(0);
+            const eta = i > 0
+                ? Math.round((Date.now() - startTime) / 1000 / (i + 1) * (chunks.length - i - 1))
+                : '?';
+            setProgress(
+                pct,
+                `文字起こし中... (${i + 1} / ${chunks.length} チャンク)`,
+                `処理済み: ${formatDuration(Math.min((i + 1) * CHUNK_S, totalDuration))} / ${formatDuration(totalDuration)}  |  経過: ${elapsed}秒  |  残り約: ${eta}秒`
+            );
+
+            // Yield to browser paint
+            await new Promise(r => setTimeout(r, 0));
+        }
+
+        setProgress(100, '完了!', '');
+        await new Promise(r => setTimeout(r, 400));
+
+        displayResults({ segments: allSegments, plain: plainText }, showTs, totalDuration);
+
+    } catch (err) {
+        if (err.message === 'cancelled') {
+            setProgress(0, 'キャンセルされました', '');
+            setTimeout(() => { progressCard.style.display = 'none'; }, 1500);
+        } else {
+            console.error(err);
+            setProgress(0, `エラー: ${err.message}`, 'ページを再読み込みして再試行してください。');
+        }
+    } finally {
+        isTranscribing = false;
+        transcribeBtn.style.display = 'block';
+        cancelBtn.style.display = 'none';
     }
-
-    const question = quizQuestions[currentQuizIndex];
-    quizWord.textContent = question.english;
-
-    // 選択肢を生成（正解 + 間違い3つ）
-    const wrongAnswers = vocabulary
-        .filter(w => w.english !== question.english)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3)
-        .map(w => w.japanese);
-
-    const options = shuffleArray([question.japanese, ...wrongAnswers]);
-
-    quizOptions.innerHTML = '';
-    options.forEach(option => {
-        const button = document.createElement('button');
-        button.className = 'quiz-option';
-        button.textContent = option;
-        button.addEventListener('click', () => handleAnswer(option, question.japanese, button));
-        quizOptions.appendChild(button);
-    });
 }
 
-// 回答を処理
-function handleAnswer(selected, correct, button) {
-    const buttons = quizOptions.querySelectorAll('.quiz-option');
-    buttons.forEach(btn => btn.disabled = true);
+// =====================================================
+// Display results
+// =====================================================
+function displayResults({ segments, plain }, showTs, duration) {
+    progressCard.style.display = 'none';
+    resultsSection.style.display = 'block';
 
-    if (selected === correct) {
-        button.classList.add('correct');
-        quizScore++;
-        scoreElement.textContent = quizScore;
-    } else {
-        button.classList.add('wrong');
-        // 正解を表示
-        buttons.forEach(btn => {
-            if (btn.textContent === correct) {
-                btn.classList.add('correct');
+    let htmlContent = '';
+    let textContent = '';
+
+    if (showTs && segments && segments.length > 0) {
+        // Deduplicate overlapping segments
+        const seen = new Set();
+        segments.forEach(seg => {
+            const key = seg.text;
+            if (!seen.has(key) && seg.text) {
+                seen.add(key);
+                const ts = formatDuration(seg.start);
+                textContent  += `[${ts}] ${seg.text}\n`;
+                htmlContent  += `<span class="ts">[${ts}]</span> ${escapeHtml(seg.text)}<br>`;
             }
         });
-    }
-
-    // 次の問題へ
-    setTimeout(() => {
-        currentQuizIndex++;
-        showQuizQuestion();
-    }, 1500);
-}
-
-// クイズ結果を表示
-function showQuizResult() {
-    quizCard.style.display = 'none';
-    quizResult.style.display = 'block';
-
-    const percentage = (quizScore / quizQuestions.length) * 100;
-
-    if (percentage === 100) {
-        resultTitle.textContent = '🎉 パーフェクト!';
-        resultMessage.textContent = `全問正解です! すばらしい!`;
-    } else if (percentage >= 80) {
-        resultTitle.textContent = '🌟 素晴らしい!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解!`;
-    } else if (percentage >= 60) {
-        resultTitle.textContent = '👍 よくできました!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解! もう少し!`;
     } else {
-        resultTitle.textContent = '📚 頑張りましょう!';
-        resultMessage.textContent = `${quizQuestions.length}問中${quizScore}問正解。復習しましょう!`;
+        textContent = plain;
+        htmlContent = escapeHtml(plain).replace(/\n/g, '<br>');
     }
+
+    transcriptText.innerHTML = htmlContent;
+    transcriptText.dataset.plain = textContent;
+
+    const charCount = textContent.replace(/\s/g, '').length;
+    resultsStats.innerHTML = `
+        <span>文字数: <strong>${charCount.toLocaleString()}</strong></span>
+        <span class="sep">|</span>
+        <span>ファイル: <strong>${selectedFile.name}</strong></span>
+        <span class="sep">|</span>
+        <span>再生時間: <strong>${formatDuration(duration)}</strong></span>
+    `;
+
+    resultsSection.scrollIntoView({ behavior: 'smooth' });
 }
 
-// 配列をシャッフル
-function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
+// =====================================================
+// Copy / Download / Clear
+// =====================================================
+copyBtn.addEventListener('click', async () => {
+    const text = transcriptText.dataset.plain || transcriptText.innerText;
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
     }
-    return array;
+    copyBtn.textContent = '✅ コピー完了';
+    setTimeout(() => { copyBtn.textContent = 'コピー'; }, 2000);
+});
+
+downloadBtn.addEventListener('click', () => {
+    const text = transcriptText.dataset.plain || transcriptText.innerText;
+    const ts   = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = `transcript_${ts}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+});
+
+clearBtn.addEventListener('click', () => {
+    resultsSection.style.display = 'none';
+    progressCard.style.display   = 'none';
+    transcriptText.innerHTML     = '';
+    transcriptText.dataset.plain = '';
+    resetFileUI();
+    micTranscript = '';
+    fileInput.value = '';
+});
+
+// =====================================================
+// Microphone Mode — Web Speech API
+// =====================================================
+micBtn.addEventListener('click', () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        micStatus.textContent = '⚠️ このブラウザは音声認識に対応していません。Chrome または Edge をお使いください。';
+        return;
+    }
+    isMicRecording ? stopMic() : startMic();
+});
+
+function startMic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.continuous     = true;
+    recognition.interimResults = true;
+    recognition.lang           = micLangSel.value;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+        isMicRecording = true;
+        micBtn.textContent = '録音停止';
+        micBtn.classList.add('recording');
+        micStatus.textContent = '🔴 録音中... 話してください';
+        micVisualizer.classList.add('active');
+        resultsSection.style.display = 'block';
+        resultsStats.innerHTML = '<span>マイク録音中...</span>';
+    };
+
+    recognition.onresult = e => {
+        let interim = '';
+        let final   = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += e.results[i][0].transcript;
+            else interim += e.results[i][0].transcript;
+        }
+        if (final) micTranscript += final;
+
+        transcriptText.innerHTML = escapeHtml(micTranscript)
+            + (interim ? `<span class="interim">${escapeHtml(interim)}</span>` : '');
+        transcriptText.dataset.plain = micTranscript + interim;
+        transcriptText.parentElement.scrollTop = transcriptText.parentElement.scrollHeight;
+
+        const chars = micTranscript.replace(/\s/g, '').length;
+        resultsStats.innerHTML = `<span>文字数: <strong>${chars.toLocaleString()}</strong></span><span class="sep">|</span><span>マイク録音中</span>`;
+    };
+
+    recognition.onerror = e => {
+        if (e.error === 'no-speech' && isMicRecording) {
+            try { recognition.start(); } catch (_) {}
+        } else if (e.error !== 'aborted') {
+            micStatus.textContent = `エラー: ${e.error}`;
+        }
+    };
+
+    recognition.onend = () => {
+        if (isMicRecording) {
+            try { recognition.start(); } catch (_) {}
+        }
+    };
+
+    try { recognition.start(); }
+    catch (e) { micStatus.textContent = `マイクのアクセスエラー: ${e.message}`; }
 }
 
-// クイズをやり直す
-restartQuizBtn.addEventListener('click', startQuiz);
-
-// 初期化
-loadLearnedWords();
-updateFlashcard();
+function stopMic() {
+    isMicRecording = false;
+    if (recognition) { recognition.stop(); recognition = null; }
+    micBtn.textContent = '録音開始';
+    micBtn.classList.remove('recording');
+    micStatus.textContent = '録音を停止しました';
+    micVisualizer.classList.remove('active');
+    const chars = micTranscript.replace(/\s/g, '').length;
+    resultsStats.innerHTML = `<span>文字数: <strong>${chars.toLocaleString()}</strong></span><span class="sep">|</span><span>録音完了</span>`;
+}
